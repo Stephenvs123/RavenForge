@@ -1,17 +1,18 @@
 # RavenForge Technologies website
 
-Static one-page site for Cloudflare Pages, with a contact form handled by a Pages Function that emails enquiries through Resend.
+Static one-page site on Cloudflare Workers (static assets), with a contact form handled by the Worker that emails enquiries through Resend.
 
 ```
 public/                 Everything served as the website
   index.html            The page
   styles.css            Styles (dark slate, steel-blue accent)
   script.js             Mobile menu, scroll effects, contact form
-  _headers              Security headers and caching for Cloudflare Pages
+  _headers              Security headers and caching
   404.html              Not-found page
   assets/               Logo variants, favicons, social share image
-functions/api/contact.js  POST /api/contact: validates the form, sends the email
-wrangler.toml           Pages config (output folder, non-secret variables)
+src/index.js            Worker entry: routes /api/* to the handlers below
+src/contact.js          POST /api/contact: validates the form, sends the email
+wrangler.toml           Worker config (assets folder, non-secret variables)
 brand/logo-original.png The original logo (not deployed)
 ```
 
@@ -35,29 +36,31 @@ Search the project for `TODO` and `example.com`:
 3. Create an API key with "Sending access".
 4. `CONTACT_FROM` must use the verified domain, for example `RavenForge Website <website@yourdomain.co.za>`.
 
-## 3. Deploy to Cloudflare Pages
+## 3. Deploy to Cloudflare Workers
 
 **Option A: Git (recommended).** Push this folder to a GitHub or GitLab repo, then in the Cloudflare dashboard go to
-Workers & Pages > Create > Pages > Connect to Git. Settings:
+Workers & Pages > Create > Workers > Import a repository. Settings:
 
-- Framework preset: None
 - Build command: (leave empty)
-- Build output directory: `public`
+- Deploy command: `npx wrangler deploy`
+- The Worker's name must match `name` in `wrangler.toml` (`ravenforge`).
 
-**Option B: Direct upload from your machine.**
+Every push to the production branch deploys automatically.
+
+**Option B: Deploy from your machine.**
 
 ```
 npx wrangler login
-npx wrangler pages deploy
+npx wrangler deploy
 ```
 
-Then add the secret (dashboard: your Pages project > Settings > Variables and Secrets, type "Secret"; or run):
+Then add the secret (dashboard: your Worker > Settings > Variables and Secrets, type "Secret"; or run):
 
 ```
-npx wrangler pages secret put RESEND_API_KEY
+npx wrangler secret put RESEND_API_KEY
 ```
 
-Redeploy after adding secrets so the function picks them up.
+Secrets set this way take effect immediately and are kept across deploys.
 
 Note: because `wrangler.toml` defines `CONTACT_TO` and `CONTACT_FROM`, change those in the file rather than in the dashboard.
 
@@ -75,10 +78,10 @@ With no site key the widget is removed automatically, and with no secret the fun
 
 ```
 copy .dev.vars.example .dev.vars    (then put your Resend key in it)
-npx wrangler pages dev
+npx wrangler dev
 ```
 
-Open http://localhost:8788.
+Open http://localhost:8787.
 
 For a quick look without the form, serve the `public` folder with any static server, for example
 `python -m http.server 8000 --directory public`, then open http://localhost:8000.

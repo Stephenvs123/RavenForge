@@ -1,7 +1,7 @@
-// Cloudflare Pages Function: POST /api/contact
+// POST /api/contact (called from src/index.js)
 // Validates the contact form and emails it through Resend (https://resend.com).
 //
-// Environment variables (Cloudflare dashboard > Pages project > Settings > Variables and Secrets):
+// Environment variables (Cloudflare dashboard > your Worker > Settings > Variables and Secrets):
 //   RESEND_API_KEY        (secret)   Resend API key
 //   CONTACT_TO            (text)     Where enquiries go, e.g. hello@yourdomain.co.za (comma-separate for several)
 //   CONTACT_FROM          (text)     Verified sender, e.g. "RavenForge Website <website@yourdomain.co.za>"
